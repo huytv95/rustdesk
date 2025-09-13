@@ -4,6 +4,12 @@ fn build_windows() {
     let file2 = "src/platform/windows_delete_test_cert.cc";
     cc::Build::new().file(file).file(file2).compile("windows");
     println!("cargo:rustc-link-lib=WtsApi32");
+    // Link additional libraries required when enabling `hwcodec`/FFmpeg on Windows.
+    // - swresample: resolves swr_* symbols used by hwcodec's decoder path
+    // - mfuuid/strmiids: provide GUIDs for IMF* and ICodecAPI interfaces
+    println!("cargo:rustc-link-lib=swresample");
+    println!("cargo:rustc-link-lib=mfuuid");
+    println!("cargo:rustc-link-lib=strmiids");
     println!("cargo:rerun-if-changed={}", file);
     println!("cargo:rerun-if-changed={}", file2);
 }
